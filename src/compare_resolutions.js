@@ -1,23 +1,15 @@
- * Land Cover Resolution Comparison (1 km vs 5 km)
- * Data: ESA WorldCover 2021
- * Platform: Google Earth Engine (JavaScript)
- *
- * Description:
- * Compares land cover distributions between 1 km and
- * 5 km aggregated datasets. Computes class shares and
- * differences to analyze the effect of spatial resolution.
+// Land cover comparison for Nigeria (1 km vs 5 km)
+// ESA WorldCover 2021
 
-
-// --------------------
-// 0) Inputs
-// --------------------
+// Load Nigeria boundary
 var nigeria = ee.FeatureCollection('FAO/GAUL/2015/level0')
   .filter(ee.Filter.eq('ADM0_NAME', 'Nigeria'))
   .geometry();
 
+// Load land cover data (10 m resolution)
 var wc10 = ee.Image('ESA/WorldCover/v200/2021').select('Map');
 
-// WorldCover legend (codes → names)
+// Class labels
 var legend = ee.Dictionary({
   10: 'Trees',
   20: 'Shrubland',
@@ -32,16 +24,14 @@ var legend = ee.Dictionary({
   100:'Moss and lichen'
 });
 
-// Helper: build majority land-cover at a given scale (meters)
+// Aggregate land cover using majority rule at a given scale
 function majorityLC(scaleMeters) {
   var proj = ee.Projection('EPSG:3857').atScale(scaleMeters);
 
-  // IMPORTANT: do NOT clip before reduceResolution
   var lc = wc10
-    .reproject({crs: proj}) // snap to target grid first
+    .reproject({crs: proj})
     .reduceResolution({
       reducer: ee.Reducer.mode(),
-      // maxPixels must be < 65536; choose safely
       maxPixels: 60000
     })
     .reproject({crs: proj})
@@ -50,10 +40,9 @@ function majorityLC(scaleMeters) {
   return lc;
 }
 
-// Helper: compute a clean stats table (km² + %) from a landcover image at given scale
+// Build a table with area (km²) and percentage per class
 function statsTable(lcImg, scaleMeters, label) {
-  // Area by class (km²)
-  var areaImg = ee.Image.pixelArea().divide(1e6).rename('area_km2'); // m² -> km²
+  var areaImg = ee.Image.pixelArea().divide(1e6).rename('area_km2');
 
   var areaGroups = areaImg.addBands(lcImg.rename('lc')).reduceRegion({
     reducer: ee.Reducer.sum().group({
@@ -67,7 +56,6 @@ function statsTable(lcImg, scaleMeters, label) {
 
   var groupsList = ee.List(areaGroups.get('groups'));
 
-  // FeatureCollection: code, class_name, area_km2
   var fc = ee.FeatureCollection(groupsList.map(function(g) {
     g = ee.Dictionary(g);
     var code = ee.Number(g.get('lc')).toInt();
@@ -81,7 +69,6 @@ function statsTable(lcImg, scaleMeters, label) {
 
   var totalArea = ee.Number(fc.aggregate_sum('area_km2'));
 
-  // Add share_percent + resolution label
   fc = fc.map(function(f) {
     var share = ee.Number(f.get('area_km2')).divide(totalArea).multiply(100);
     return f.set({
@@ -96,20 +83,16 @@ function statsTable(lcImg, scaleMeters, label) {
   });
 }
 
-// --------------------
-// 1) Build 1km and 5km maps
-// --------------------
+// Create 1 km and 5 km layers
 var lc1km = majorityLC(1000);
 var lc5km = majorityLC(5000);
 
-// Visualize (optional)
+// Show on map
 Map.centerObject(nigeria, 6);
 Map.addLayer(lc1km, {}, 'Majority LC 1km', false);
 Map.addLayer(lc5km, {}, 'Majority LC 5km', true);
 
-// --------------------
-// 2) Compute stats tables
-// --------------------
+// Compute tables
 var out1 = statsTable(lc1km, 1000, '1km');
 var out5 = statsTable(lc5km, 5000, '5km');
 
@@ -122,15 +105,13 @@ print('Total Nigeria km² (5km):', ee.Number(out5.get('totalArea_km2')));
 print('Table (1km):', table1);
 print('Table (5km):', table5);
 
-// --------------------
-// 3) Build a comparison table (join 1km + 5km by "code")
-// --------------------
+// Join both tables by land cover class
 var join = ee.Join.inner();
 var filter = ee.Filter.equals({leftField: 'code', rightField: 'code'});
 
 var joined = join.apply(table1, table5, filter);
 
-// Make a clean FC with both shares + delta
+// Build comparison table
 var compareFC = ee.FeatureCollection(joined.map(function(f) {
   f = ee.Feature(f);
   var a = ee.Feature(f.get('primary'));
@@ -150,16 +131,12 @@ var compareFC = ee.FeatureCollection(joined.map(function(f) {
   });
 }));
 
-// Sort by biggest absolute change (nice for discussion)
+// Sort by change
 compareFC = compareFC.sort('delta_5km_minus_1km', false);
 
 print('Comparison table (1km vs 5km):', compareFC);
 
-// --------------------
-// 4) SHOW as real tables + charts (UI)
-// --------------------
-
-// A) Table in UI
+// Table view
 var uiTable = ui.Chart.feature.byFeature(
   compareFC.sort('class_name'),
   'class_name',
@@ -169,7 +146,7 @@ var uiTable = ui.Chart.feature.byFeature(
 });
 print(uiTable);
 
-// B) Bar chart: shares side-by-side
+// Bar chart: shares
 var barShares = ui.Chart.feature.byFeature(
   compareFC.sort('class_name'),
   'class_name',
@@ -182,15 +159,15 @@ var barShares = ui.Chart.feature.byFeature(
 });
 print(barShares);
 
-// C) Bar chart: delta (5km - 1km)
+// Bar chart: difference
 var barDelta = ui.Chart.feature.byFeature(
   compareFC.sort('delta_5km_minus_1km', false),
   'class_name',
   ['delta_5km_minus_1km']
 ).setChartType('ColumnChart').setOptions({
-  title: 'Change in share when aggregating (5km − 1km) in percentage points',
+  title: 'Change in share when aggregating (5km − 1km)',
   hAxis: {title: 'Class'},
-  vAxis: {title: 'Δ Share (pp)'},
+  vAxis: {title: 'Δ Share'},
   legend: {position: 'none'}
 });
 print(barDelta);

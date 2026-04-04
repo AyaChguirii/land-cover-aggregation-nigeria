@@ -1,0 +1,10 @@
+system:index,area_km2,class_name,code,share_percent,.geo
+0,202638.17211925684,Trees,10,22.29332893758006,"{""type"":""MultiPoint"",""coordinates"":[]}"
+1,134697.94067548052,Shrubland,20,14.818854055423882,"{""type"":""MultiPoint"",""coordinates"":[]}"
+2,185829.90243270065,Grassland,30,20.44415964694203,"{""type"":""MultiPoint"",""coordinates"":[]}"
+3,349642.9094779129,Cropland,40,38.466120722290626,"{""type"":""MultiPoint"",""coordinates"":[]}"
+4,12303.628887375828,Built-up,50,1.3535892228180813,"{""type"":""MultiPoint"",""coordinates"":[]}"
+5,1695.2802549987773,Bare / sparse vegetation,60,0.1865070138109522,"{""type"":""MultiPoint"",""coordinates"":[]}"
+6,7453.526225402158,Permanent water bodies,80,0.8200030139927379,"{""type"":""MultiPoint"",""coordinates"":[]}"
+7,5374.370059410056,Herbaceous wetland,90,0.5912637205205237,"{""type"":""MultiPoint"",""coordinates"":[]}"
+8,9327.541735164017,Mangroves,95,1.0261736666211116,"{""type"":""MultiPoint"",""coordinates"":[]}"

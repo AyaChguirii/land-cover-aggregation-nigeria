@@ -25,7 +25,7 @@ This serves as a **proof of concept** for how large spatial datasets can be stru
 
 This module corresponds to the:
 
-👉 **Deployment-site data processing layer**
+**Deployment-site data processing layer**
 
 It demonstrates:
 
@@ -37,7 +37,7 @@ The same approach will later be extended to:
 
 * Global datasets
 * Additional regions
-* Other CDR-relevant data categories (e.g., logistics, infrastructure, environmental constraints)
+* Other CDR-relevant data categories
 
 ---
 

@@ -63,17 +63,6 @@ The workflow follows a structured geospatial pipeline:
 
 ---
 
-## Repository Structure
-
-```
-src/
-  nigeria_1km.js           # Aggregation to 1 km
-  nigeria_5km.js           # Aggregation to 5 km
-  compare_resolutions.js   # Comparison between resolutions
-```
-
----
-
 ## Google Earth Engine Access
 
 The scripts can be accessed and executed directly in Google Earth Engine:
